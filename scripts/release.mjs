@@ -53,14 +53,15 @@ async function main(mode) {
   }
   if (!stableVersion.test(pkg.version)) throw new Error('Invalid release version.');
   if (mode === 'verify') {
-    for (let attempt = 0; attempt < 6; attempt++) {
+    // npm may accept a trusted publication and queue public availability for minutes.
+    for (let attempt = 0; attempt < 60; attempt++) {
       const published = await request(`${registryUrl}/${pkg.version}`);
       if (published?.version === pkg.version) {
         if (!process.env.GITHUB_SHA || published.gitHead !== process.env.GITHUB_SHA) throw new Error('Published version belongs to a different commit.');
         console.log(`Verified mooteam-mcp@${pkg.version} from ${published.gitHead}.`);
         return;
       }
-      if (attempt < 5) await new Promise(resolve => setTimeout(resolve, 5000));
+      if (attempt < 59) await new Promise(resolve => setTimeout(resolve, 5000));
     }
     throw new Error('Published version is not visible in npm. Re-run the workflow to retry verification.');
   }

@@ -89,6 +89,7 @@ with OIDC: package `mooteam-mcp`, repository `Mostok/mooteam-mcp`, workflow file
 credentials are stored in Actions. Only the publish job can request an OIDC token;
 only the GitHub Release job can write repository metadata.
 
+Registry verification allows up to five minutes for npm's publication processing.
 If a run fails, use **Re-run failed jobs** on that run. A version already published
 from the same commit is not republished; verification and GitHub Release creation
 can resume. Do not move an existing release tag. A new commit without a new version

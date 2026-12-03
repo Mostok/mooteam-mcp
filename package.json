@@ -1,6 +1,6 @@
 {
   "name": "mooteam-mcp",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Moo.team MCP: task context, resumable task updates, rich comments, attachments and own-time tracking through the API.",
   "type": "module",
   "bin": {
@@ -40,15 +40,15 @@
   },
   "homepage": "https://github.com/Mostok/mooteam-mcp#readme",
   "dependencies": {
-    "@modelcontextprotocol/server": "^2.0.0",
+    "@modelcontextprotocol/server": "^2.4.0",
     "@napi-rs/canvas": "^1.0.9",
     "pdfjs-dist": "^6.3.289",
     "saxes": "^6.0.0",
     "yauzl": "^3.4.0",
-    "zod": "^4.5.4"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "^2.0.0",
+    "@modelcontextprotocol/client": "^2.4.0",
     "@types/node": "^22.0.0",
     "@types/yauzl": "^3.4.0",
     "typescript": "^5.9.3"
