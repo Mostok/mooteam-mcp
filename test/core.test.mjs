@@ -14,6 +14,7 @@ test('accepts task IDs and both UI URL forms while rejecting foreign and invalid
   assert.equal(parseTaskReference('123').taskId, 123);
   assert.deepEqual(parseTaskReference('https://app.moo.team/WSfixture/projects/45/tasks/123#comment-2'), { taskId: 123, projectId: 45, workspace: 'WSfixture', commentId: 2 });
   assert.equal(parseTaskReference('https://new-app.moo.team/WSfixture/home?modal=task-view&taskId=123').taskId, 123);
+  assert.equal(parseTaskReference('https://new-app.moo.team/WSfixture/projects/45/tasks?modal=task-view&taskId=123').projectId, 45);
   for (const value of ['0', '-1', '9007199254740993', 'https://evil.test/WSfixture/tasks/123', 'http://app.moo.team/WSfixture/tasks/123', 'https://user:pass@app.moo.team/WSfixture/tasks/123']) assert.throws(() => parseTaskReference(value));
 });
 

@@ -11,7 +11,10 @@ Read README.md and docs/development.md for setup and architecture.
 
 ## Boundaries
 
-All Moo.team network operations are GET-only, on the fixed allowlisted API origin.
+Moo.team reads are GET-only on the fixed allowlisted API origin. Explicit user-authorized
+writes use the separate v2 WriteApi method/route allowlist when MOOTEAM_WRITES=on.
+write-intent, comment-document, task-update and write-journal implement validation,
+rich document encoding, actions and bounded operation receipts.
 Preserve comment authors/replies, file ownership and explicit completeness indicators.
 Never log or publish credentials, real task fixtures, full network captures or local config.
 MCP stdout must contain protocol messages only. Logs use configurable stderr logging.
@@ -37,4 +40,6 @@ Preserve complete baselines when source pagination is incomplete or state is inv
 Attachment bytes, extracted text and rendered pages remain in memory; do not add
 disk caches or temporary document extraction. Preserve parser resource limits and
 explicit extraction/visual limitations. Local state writes are allowed; Moo.team
-network operations remain GET-only.
+writes require explicit user intent, and time always belongs to the authenticated actor.
+Operation receipts never contain source bodies or file bytes. Preserve unknown
+outcomes and never blindly replay a dispatched mutation.

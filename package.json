@@ -1,7 +1,7 @@
 {
   "name": "mooteam-mcp",
-  "version": "0.3.0",
-  "description": "Moo.team MCP: GET-only task context, search, compact local history, participant roles and in-memory attachments.",
+  "version": "0.4.0",
+  "description": "Moo.team MCP: task context, resumable task updates, rich comments, attachments and own-time tracking through the API.",
   "type": "module",
   "bin": {
     "mooteam-mcp": "dist/cli.js"

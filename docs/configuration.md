@@ -25,6 +25,7 @@ Never publish session tokens or credential-bearing download links.
 | `MOOTEAM_COMPANY_ALIAS` | Config `company` | Exact `X-MT-Company` header value |
 | `MOOTEAM_FILE_TOKEN` | Config `fileToken` | Optional fallback download token |
 | `MOOTEAM_ROLES_FILE` | `roles.json` beside the selected config file | Optional local participant roles |
+| `MOOTEAM_WRITES` | Disabled | Set `on` for user-authorized task write tools |
 | `MOOTEAM_HISTORY` | Enabled | Set `off` to disable local history reads/writes |
 | `MOOTEAM_HISTORY_MAX_BYTES` | `1048576` | Compressed history budget per workspace, 16384–10485760 |
 | `MOOTEAM_HISTORY_MAX_TASKS` | `200` | Maximum retained task baselines, 1–2000 |
@@ -156,7 +157,7 @@ in the host's environment to keep credentials in another location.
   pagination metadata was missing, or the configured page cap was reached.
 
 Operational logs go to stderr and omit credentials, full URLs and task content.
-Only compact history and local roles are maintained on disk. Attachments are fetched
+Compact history, local roles and bounded operation receipts are maintained on disk. Attachments are fetched
 into RAM, processed and released; neither originals nor extracted/rendered content
 are written as files. PDF/Office/ZIP processing uses workers with timeouts and a
 256 MiB V8 heap cap, plus explicit byte limits. Native allocations are outside the
@@ -166,3 +167,5 @@ V8 heap cap; this is not a general-purpose sandbox.
 
 - [Tools and API](api.md)
 - [Development and testing](development.md)
+
+For the operation journal, write enablement and recovery limits see [task updates](writing.md).

@@ -4,7 +4,7 @@ Read Moo.team task context from your AI assistant through the HTTPS API.
 No browser automation, open tabs or background browser session is required.
 
 **Русский:** передайте ассистенту ссылку или ID задачи. Сервер получает описание,
-комментарии с авторами и вложения напрямую по API. Он ничего не записывает в Moo.team.
+комментарии с авторами и вложения напрямую по API. Запись в Moo.team включается отдельно через MOOTEAM_WRITES=on.
 
 This is an independent community integration, not an official Moo.team product.
 
@@ -82,11 +82,16 @@ Listing an attachment does not mean its contents have been read.
 | `list_projects` | Discover accessible project names and IDs |
 | `list_participants` | Resolve people and their local roles |
 | `set_participant_role` | Save an explicitly supplied role locally |
+| `get_task_write_context` | Resolve actor, eligible people/statuses and own comment revisions |
+| `apply_task_update` | Apply or resume an explicitly requested task update |
+| `get_task_update_status` | Inspect saved per-step receipts |
+| `delete_own_comment` | Explicitly remove a selected own comment |
 
 ## Boundaries
 
-All Moo.team requests are GET-only. The server cannot post comments, change tasks,
-track time or upload files. It can update local history and participant roles.
+Remote reads use GET. With MOOTEAM_WRITES=on, explicitly requested workflows can
+post/edit own comments, upload attachments, add own time and update task status/assignee.
+Operation receipts support continuation after partial failures.
 Access is limited by the configured Moo.team account's permissions.
 It uses observed application API endpoints, which may change without notice.
 
@@ -109,6 +114,7 @@ for storage details, disabling history and limits.
 |---|---|
 | [Configuration](docs/configuration.md) | Credentials, clients, limits and troubleshooting |
 | [Tools and API](docs/api.md) | Inputs, output semantics, pagination and endpoint mapping |
+| [Task updates](docs/writing.md) | Formatting, uploads, own time and recovery |
 | [Development](docs/development.md) | Architecture, tests and release procedure |
 
 ## License

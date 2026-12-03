@@ -1,4 +1,4 @@
-[← Tools and API](api.md) · [Back to README](../README.md)
+[← Tools and API](api.md) · [Back to README](../README.md) · [Task updates →](writing.md)
 
 # Development
 
@@ -52,7 +52,7 @@ Only explicit task tool reads update history. The full normalized comment set is
 associated with a context object in a WeakMap, so returned pagination and internal
 attachment ownership checks cannot corrupt or consume baselines. History stores
 hashes and IDs, never rich bodies. Local role updates require user-supplied roles
-and exact API name/ID resolution. Moo.team requests remain GET-only; MCP tools
+and exact API name/ID resolution. The original Moo.team read client remains GET-only; MCP tools
 that modify local files are annotated as local writes.
 
 Document parsers receive byte arrays and return text/images over worker messages.
@@ -103,3 +103,16 @@ are excluded. The CI workflow runs tests and checks on Linux and Windows.
 
 - [Configuration](configuration.md)
 - [Tools and API](api.md)
+
+## Write workflow architecture
+
+The optional v2 WriteApi has a fixed method/route allowlist. write-intent validates
+the complete instruction. comment-document encodes ordered Draft blocks.
+task-update handles uploads, own comment edits, own-time entries and task patches.
+write-journal serializes per-step receipts under a cross-process lock, using
+local-state atomic replacements. Source payloads stay in memory.
+
+Synthetic tests include commit-then-drop, partial rejection, unknown upload outcomes,
+competing resumptions and a stdio process restart with persistent synthetic remote state.
+Live acceptance must capture and restore the exact original status/assignee.
+See [task updates](writing.md).

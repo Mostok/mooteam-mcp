@@ -14,7 +14,8 @@ export function parseTaskReference(value: string | number): TaskReference {
   const candidate = old?.[2] || direct?.[1] || url.searchParams.get('taskId');
   if (!candidate || !workspace) throw invalid();
   const reference: TaskReference = { taskId: positiveId(candidate), workspace };
-  if (old?.[1]) reference.projectId = positiveId(old[1]);
+  const project = old?.[1] ?? /\/projects\/(\d+)(?:\/|$)/.exec(url.pathname)?.[1];
+  if (project) reference.projectId = positiveId(project);
   const comment = /^#comment-(\d+)$/.exec(url.hash)?.[1] || url.searchParams.get('commentId');
   if (comment) reference.commentId = positiveId(comment);
   return reference;

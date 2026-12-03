@@ -2,9 +2,10 @@
 
 # Tools and API
 
-All requests are GET requests to `https://api.moo.team/api` with an allowlisted
+Read requests are GET requests to `https://api.moo.team/api` with an allowlisted
 route. There is no configurable arbitrary API origin or browser integration.
-History/role tools can write local state; no tool writes to Moo.team.
+History/role tools can write local state. With MOOTEAM_WRITES=on, the v2 write tools
+use scoped POST/PUT/DELETE routes. See [task update contracts](writing.md).
 
 ## get_task_context
 
@@ -190,3 +191,17 @@ community ClawHub client's `/task-comments` endpoint is not used here.
 
 - [Configuration and errors](configuration.md)
 - [Development](development.md)
+
+## Task update API routes
+
+| Method | v2 route | Purpose |
+|---|---|---|
+| GET | /workspaces/profile | Authenticated actor and workspace |
+| GET | /projects/{id}, /project-team-maps, /task-statuses | Eligible people and workflow |
+| POST | /files/upload | In-memory file upload |
+| POST, GET | /comments | Create and reconcile |
+| GET, PUT, DELETE | /comments/{id} | Read revision, edit, explicitly delete own comment |
+| POST, GET | /task-times | Log and verify own time |
+| GET, PUT | /tasks/{id} | Verify and patch only statusId or userId |
+
+Write requests are single attempts. See [writing](writing.md) for request examples and recovery.

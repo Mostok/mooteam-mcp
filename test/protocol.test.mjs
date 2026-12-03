@@ -11,8 +11,8 @@ test('standalone stdio process exposes GET-only remote tools and returns text an
   try {
     await client.connect(new StdioClientTransport({ command: process.execPath, args: ['test/server-fixture.mjs'], stderr: 'pipe' }));
     const { tools } = await client.listTools();
-    assert.deepEqual(tools.map(t => t.name).sort(), ['get_related_tasks', 'get_task_changes', 'get_task_context', 'list_participants', 'list_projects', 'read_attachment', 'search_tasks', 'set_participant_role']);
-    assert.ok(tools.every(t => !t.annotations.destructiveHint));
+    assert.deepEqual(tools.map(t => t.name).sort(), ['apply_task_update', 'delete_own_comment', 'get_task_update_status', 'get_task_write_context', 'get_related_tasks', 'get_task_changes', 'get_task_context', 'list_participants', 'list_projects', 'read_attachment', 'search_tasks', 'set_participant_role'].sort());
+    assert.ok(tools.filter(t => t.name !== 'delete_own_comment').every(t => !t.annotations.destructiveHint));
     assert.equal(tools.find(t => t.name === 'set_participant_role').annotations.readOnlyHint, false);
     assert.equal(tools.find(t => t.name === 'search_tasks').annotations.readOnlyHint, true);
     const context = await client.callTool({ name: 'get_task_context', arguments: { task: '123' } });
@@ -24,6 +24,59 @@ test('standalone stdio process exposes GET-only remote tools and returns text an
     const rejected = await client.callTool({ name: 'get_task_context', arguments: { task: 'https://evil.test/123' } });
     assert.equal(rejected.isError, true);
   } finally { await client.close(); }
+});
+
+test('stdio workflow resumes after process restart without another comment or time entry', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'mooteam-write-stdio-'));
+  const { readFile } = await import('node:fs/promises');
+  const request = { operationId: 'stdio-resume-01', task: 123, comment: { document: [{ type: 'unstyled', runs: [{ text: 'Synthetic process report' }] }] }, time: { date: '2026-11-30', minutes: 15 }, status: { statusId: 4, expectedName: 'Development' } };
+  const open = async (reject, rejectComment = false) => {
+    const client = new Client({ name: 'write-stdio', version: '1' });
+    await client.connect(new StdioClientTransport({ command: process.execPath, args: ['test/write-server-fixture.mjs'], stderr: 'pipe', env: { ...process.env, SYNTHETIC_STATE_DIR: dir, SYNTHETIC_REJECT_STATUS: reject ? 'yes' : 'no', SYNTHETIC_REJECT_COMMENT: rejectComment ? 'yes' : 'no' } }));
+    return client;
+  };
+  let client;
+  try {
+    client = await open(true);
+    const first = await client.callTool({ name: 'apply_task_update', arguments: request });
+    assert.notEqual(first.isError, true);
+    assert.equal(first.structuredContent.complete, false);
+    assert.equal(first.structuredContent.steps.find(s => s.name === 'status').error, 'ACCESS_DENIED');
+    await client.close();
+    client = await open(false);
+    for (let i = 0; i < 2; i++) {
+      const resumed = await client.callTool({ name: 'apply_task_update', arguments: request });
+      assert.notEqual(resumed.isError, true);
+      assert.equal(resumed.structuredContent.complete, true);
+    }
+    const remote = JSON.parse(await readFile(join(dir, 'synthetic-remote.json'), 'utf8'));
+    assert.equal(remote.comments.length, 1);
+    assert.equal(remote.times.length, 1);
+    const competitor = await open(false);
+    try {
+      const competingRequest = { ...request, operationId: 'stdio-competing-01' };
+      const results = await Promise.all([client.callTool({ name: 'apply_task_update', arguments: competingRequest }), competitor.callTool({ name: 'apply_task_update', arguments: competingRequest })]);
+      assert.ok(results.every(r => !r.isError && r.structuredContent.complete));
+      const afterRace = JSON.parse(await readFile(join(dir, 'synthetic-remote.json'), 'utf8'));
+      assert.equal(afterRace.comments.length, 2);
+      assert.equal(afterRace.times.length, 2);
+    } finally { await competitor.close(); }
+    await client.close();
+    client = await open(false, true);
+    const uploadRequest = { ...request, operationId: 'stdio-file-receipt-01', uploads: [{ key: 'note', name: 'note.txt', mimeType: 'text/plain', base64: Buffer.from('synthetic file bytes').toString('base64') }] };
+    const uploaded = await client.callTool({ name: 'apply_task_update', arguments: uploadRequest });
+    assert.equal(uploaded.structuredContent.steps[0].state, 'verified');
+    assert.equal(uploaded.structuredContent.steps[1].error, 'ACCESS_DENIED');
+    await client.close();
+    client = await open(false);
+    const resumedWithMetadata = await client.callTool({ name: 'apply_task_update', arguments: { ...uploadRequest, uploads: uploadRequest.uploads.map(({ base64, ...metadata }) => metadata) } });
+    assert.notEqual(resumedWithMetadata.isError, true);
+    assert.equal(resumedWithMetadata.structuredContent.complete, true);
+    const afterUploadResume = JSON.parse(await readFile(join(dir, 'synthetic-remote.json'), 'utf8'));
+    assert.equal(afterUploadResume.files.length, 1);
+    assert.equal(afterUploadResume.comments.length, 3);
+    assert.equal(afterUploadResume.times.length, 3);
+  } finally { await client?.close(); await rm(dir, { recursive: true, force: true }); }
 });
 
 test('stdio tools integrate compact history, local roles, search and in-memory PDF rendering', async () => {

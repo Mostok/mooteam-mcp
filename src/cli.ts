@@ -9,7 +9,7 @@ import { version } from './version.js';
 
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) {
-  process.stdout.write(`mooteam-mcp ${version} — read-only Moo.team API server\n\nUsage: mooteam-mcp [--check | --version | --help]\n\nWithout arguments, starts the MCP server over stdio. No browser required.\n\nConfiguration: MOOTEAM_API_TOKEN and MOOTEAM_COMPANY_ALIAS environment variables,\nor JSON file at ${defaultConfigPath()}\nwith { "token": "...", "company": "..." }.\nMOOTEAM_CONFIG_FILE overrides this path. Environment credentials override the file.\nMOOTEAM_FILE_TOKEN is optional, used only if Bearer-authenticated file access fails.\n\n--check validates credentials with a read-only API request.\nLOG_LEVEL=debug|info|warn|error|silent controls stderr logging.\n`);
+  process.stdout.write(`mooteam-mcp ${version} — Moo.team API server\n\nUsage: mooteam-mcp [--check | --version | --help]\n\nWithout arguments, starts the MCP server over stdio. No browser required.\n\nConfiguration: MOOTEAM_API_TOKEN and MOOTEAM_COMPANY_ALIAS environment variables,\nor JSON file at ${defaultConfigPath()}\nwith { "token": "...", "company": "..." }.\nMOOTEAM_CONFIG_FILE overrides this path. Environment credentials override the file.\nMOOTEAM_FILE_TOKEN is optional, used only if Bearer-authenticated file access fails.\n\nMOOTEAM_WRITES=on enables explicit task updates with bounded local receipts.\nSee docs/writing.md for formatting, own-time intervals and continuation.\n\n--check validates credentials with a read-only API request.\nLOG_LEVEL=debug|info|warn|error|silent controls stderr logging.\n`);
 } else if (args.includes('--version')) {
   process.stdout.write(version + '\n');
 } else {
