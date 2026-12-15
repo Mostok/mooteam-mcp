@@ -1,6 +1,6 @@
 {
   "name": "mooteam-mcp",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Moo.team MCP: task context, resumable task updates, rich comments, attachments and own-time tracking through the API.",
   "type": "module",
   "bin": {

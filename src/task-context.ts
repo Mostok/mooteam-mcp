@@ -9,7 +9,11 @@ import { array, id, record, string, type Attachment, type PageResult, type Recor
 export interface ContextOptions { commentsOffset?: number; commentsLimit?: number; includeHistory?: boolean }
 
 export class TaskContextService {
+  private readonly downloadLinks = new WeakMap<Attachment, string>();
+
   constructor(readonly api: ApiClient) {}
+
+  attachmentDownloadLink(attachment: Attachment): string | undefined { return this.downloadLinks.get(attachment); }
 
   async getContext(task: string | number, options: ContextOptions = {}) {
     const observedAt = new Date().toISOString();
@@ -92,7 +96,9 @@ export class TaskContextService {
       if (!fileId || f.entity !== source.kind || id(f.entityId) !== source.id) { body.warnings.push('File metadata has an invalid ID or unexpected owner; file omitted.'); return []; }
       const base = string(f.name) || 'attachment';
       const extension = string(f.extension).replace(/^\./, '');
-      return [{ fileId, name: extension && !base.toLowerCase().endsWith('.' + extension.toLowerCase()) ? `${base}.${extension}` : base, mimeType: string(f.type) || 'application/octet-stream', sizeBytes: Number.isSafeInteger(Number(f.rawSize)) && Number(f.rawSize) >= 0 && f.rawSize !== null && f.rawSize !== undefined ? Number(f.rawSize) : null, uploadedBy: id(f.uploadedBy), createdAt: string(f.timeCreated) || null, source, inline: body.inlineFileIds.includes(fileId) }];
+      const attachment: Attachment = { fileId, name: extension && !base.toLowerCase().endsWith('.' + extension.toLowerCase()) ? `${base}.${extension}` : base, mimeType: string(f.type) || 'application/octet-stream', sizeBytes: Number.isSafeInteger(Number(f.rawSize)) && Number(f.rawSize) >= 0 && f.rawSize !== null && f.rawSize !== undefined ? Number(f.rawSize) : null, uploadedBy: id(f.uploadedBy), createdAt: string(f.timeCreated) || null, source, inline: body.inlineFileIds.includes(fileId) };
+      if (typeof f.sharedLink === 'string' && f.sharedLink) this.downloadLinks.set(attachment, f.sharedLink);
+      return [attachment];
     });
     for (const fileId of body.inlineFileIds) if (!files.some(f => f.fileId === fileId)) body.warnings.push(`Inline file ${fileId} has no matching attachment metadata.`);
     return files;

@@ -12,8 +12,11 @@ Keep this file outside your repository. Restrict access to your local account.
 }
 ```
 
-An optional `fileToken` can support accounts where original-file requests reject
-Bearer authentication. A normal Bearer request is always attempted first.
+Attachment reads use the per-file token in fresh API attachment metadata;
+no browser session or manual token refresh is required. An optional `fileToken`
+supports older metadata without a signed link. If neither is available, the
+server attempts Bearer authentication. A rejected per-file token is reported
+without retrying with an unrelated configured token.
 Never publish session tokens or credential-bearing download links.
 
 ## Environment variables
@@ -23,7 +26,7 @@ Never publish session tokens or credential-bearing download links.
 | `MOOTEAM_CONFIG_FILE` | Home directory path above | Explicit JSON config path |
 | `MOOTEAM_API_TOKEN` | Config `token` | Bearer token; an optional `Bearer ` prefix is removed |
 | `MOOTEAM_COMPANY_ALIAS` | Config `company` | Exact `X-MT-Company` header value |
-| `MOOTEAM_FILE_TOKEN` | Config `fileToken` | Optional fallback download token |
+| `MOOTEAM_FILE_TOKEN` | Config `fileToken` | Optional download token when attachment metadata has no signed link |
 | `MOOTEAM_ROLES_FILE` | `roles.json` beside the selected config file | Optional local participant roles |
 | `MOOTEAM_WRITES` | Disabled | Set `on` for user-authorized task write tools |
 | `MOOTEAM_HISTORY` | Enabled | Set `off` to disable local history reads/writes |

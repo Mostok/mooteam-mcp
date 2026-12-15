@@ -14,7 +14,7 @@ export class AttachmentService {
     const attachment = context.attachments.find(f => f.fileId === fileId);
     if (!attachment) throw new MooTeamError('ATTACHMENT_NOT_IN_TASK', context.comments.sourceComplete ? 'This file is not an attachment of the requested task or its visible comments.' : 'This file could not be verified because the task comments are incomplete.');
     if (attachment.sizeBytes !== null && attachment.sizeBytes > this.context.api.config.maxAttachmentBytes) throw new MooTeamError('SIZE_LIMIT', 'This attachment exceeds the configured byte limit.');
-    const { bytes, mimeType } = await this.context.api.file(fileId);
+    const { bytes, mimeType } = await this.context.api.file(fileId, this.context.attachmentDownloadLink(attachment));
     this.context.api.log('debug', 'attachment.loaded', { fileId, bytes: bytes.length, mimeType });
     const base = { attachment, downloadedBytes: bytes.length, mimeType };
     const isPdf = Buffer.from(bytes.subarray(0, 5)).toString('ascii') === '%PDF-';

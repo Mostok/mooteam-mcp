@@ -4,7 +4,7 @@ import type { Logger } from './logger.js';
 import { array, record, type PageResult, type RecordData } from './types.js';
 
 const API_BASE = 'https://api.moo.team/api';
-const READ_ROUTES = /^\/(?:tasks(?:\/\d+)?|comments|user-profiles|task-statuses|projects(?:\/\d+)?|activity-logs\/task\/\d+|files\/\d+)$/;
+const READ_ROUTES = /^\/(?:tasks(?:\/\d+)?|comments|user-profiles|task-statuses|projects(?:\/\d+)?|activity-logs\/task\/\d+|v2\/files\/\d+)$/;
 
 export class ApiClient {
   constructor(readonly config: Config, readonly log: Logger, private readonly fetcher: typeof fetch = fetch) {}
@@ -62,13 +62,19 @@ export class ApiClient {
     return result;
   }
 
-  async file(fileId: number): Promise<{ bytes: Uint8Array; mimeType: string }> {
-    let response: Response;
-    try { response = await this.get(`/files/${fileId}`, { download: 1 }); }
-    catch (error) {
-      if (!(error instanceof MooTeamError) || ![401, 403].includes(error.status || 0) || !this.config.fileToken) throw error;
-      response = await this.get(`/files/${fileId}`, { download: 1, token: this.config.fileToken });
+  async file(fileId: number, sharedLink?: string): Promise<{ bytes: Uint8Array; mimeType: string }> {
+    let token = this.config.fileToken;
+    if (sharedLink !== undefined) {
+      let url: URL;
+      try { url = new URL(sharedLink); }
+      catch { throw new MooTeamError('INVALID_RESPONSE', 'Moo.team returned an invalid attachment download reference.'); }
+      if (url.origin !== 'https://api.moo.team' || url.username || url.password || url.hash || url.pathname !== `/api/v2/files/${fileId}` || url.searchParams.getAll('token').length !== 1 || !url.searchParams.get('token')?.trim() || /[\r\n]/.test(url.searchParams.get('token')!)) {
+        throw new MooTeamError('INVALID_RESPONSE', 'Moo.team returned an invalid attachment download reference.');
+      }
+      // Rebuild the allowlisted request; never follow a URL supplied by source content.
+      token = url.searchParams.get('token')!;
     }
+    const response = await this.get(`/v2/files/${fileId}`, { download: 1, ...(token ? { token } : {}) });
     const mimeType = (response.headers.get('content-type') || 'application/octet-stream').split(';')[0]!.trim().toLowerCase();
     return { bytes: await readLimited(response, this.config.maxAttachmentBytes), mimeType };
   }

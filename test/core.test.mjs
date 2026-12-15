@@ -97,7 +97,7 @@ test('only a verified task attachment can be read and binary image content is pr
   const calls = [];
   const s = new AttachmentService(service({ onRequest: url => calls.push(url.pathname) }));
   await assert.rejects(s.read(123, 999), { code: 'ATTACHMENT_NOT_IN_TASK' });
-  assert.ok(!calls.some(p => p.startsWith('/api/files/')));
+  assert.ok(!calls.some(p => /^\/api\/(?:v2\/)?files\//.test(p)));
   const result = await s.read(123, 901);
   assert.equal(result.kind, 'image');
   assert.deepEqual(Buffer.from(result.data, 'base64'), png);

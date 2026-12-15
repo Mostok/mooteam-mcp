@@ -182,10 +182,19 @@ extracted text and page images stay in memory throughout processing.
 | `/user-profiles` | Resolve IDs using only name fields |
 | `/task-statuses` | Resolve workflow status names |
 | `/activity-logs/task/{id}` | Optional history with author names |
-| `/files/{fileId}?download=1` | Original bytes, Bearer first and optional file-token fallback |
+| `/v2/files/{fileId}?download=1&token=…` | Original bytes using the per-file token from verified attachment metadata |
 
 These are observed application APIs, not a promised public API contract. The
 community ClawHub client's `/task-comments` endpoint is not used here.
+
+Attachment downloads use the `sharedLink` returned in fresh task/comment file
+metadata. The server validates its origin and exact file path, then copies only
+its token into a fixed v2 GET request. The signed link and token remain in memory
+and are omitted from task context, attachment results, history and logs. When
+metadata has no link, the optional configured `fileToken` is used; without either
+token, a Bearer-only request is attempted. HTTP download failures (`API_ERROR`,
+`ACCESS_DENIED`, etc.) occur before parsing; corrupt ZIP extraction reports
+`DOCUMENT_EXTRACTION_FAILED` instead.
 
 ## See also
 
